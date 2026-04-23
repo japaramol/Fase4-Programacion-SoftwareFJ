@@ -2,7 +2,7 @@
 
 ## Información del Estudiante
 
-- Nombre: Jefferson Andres Paramo Lopez
+- Nombre: Jefferson Andrés Paramo López
 - Curso: Programación
 - Grupo: 213023_123 
 - Institución: Universidad Nacional Abierta y a Distancia (UNAD)
