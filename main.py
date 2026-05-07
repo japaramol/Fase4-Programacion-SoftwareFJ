@@ -5,13 +5,13 @@ from abc import ABC, abstractmethod
 # UTILIDADES DE FORMATO
 # ==============================
 def separador():
-    print("=" * 50)
+    print("=" * 60)
 
 def sub_separador():
-    print("-" * 50)
+    print("-" * 60)
 
 # ==============================
-# EXCEPCIONES Y LOGS
+# EXCEPCIONES PERSONALIZADAS
 # ==============================
 class SoftwareFJError(Exception):
     pass
@@ -19,6 +19,9 @@ class SoftwareFJError(Exception):
 class ReservaInvalidaError(SoftwareFJError):
     pass
 
+# ==============================
+# REGISTRO DE LOGS
+# ==============================
 def registrar_log(mensaje):
     try:
         with open("registro_eventos.log", "a", encoding="utf-8") as archivo:
@@ -31,15 +34,23 @@ def registrar_log(mensaje):
 # CLASE ABSTRACTA BASE
 # ==============================
 class EntidadSistema(ABC):
+
     @abstractmethod
     def obtener_identificacion(self):
         pass
 
+# ==============================
+# CLASE CLIENTE
+# ==============================
 class Cliente(EntidadSistema):
+
     def __init__(self, nombre, cedula):
+
         if not nombre or not cedula:
-            raise ReservaInvalidaError("Nombre o cédula del cliente faltantes")
-        
+            raise ReservaInvalidaError(
+                "Nombre o cédula del cliente faltantes"
+            )
+
         self.__nombre = nombre
         self.__cedula = cedula
 
@@ -51,13 +62,17 @@ class Cliente(EntidadSistema):
         return self.__nombre
 
 # ==============================
-# SERVICIOS
+# CLASE ABSTRACTA SERVICIO
 # ==============================
 class Servicio(ABC):
+
     def __init__(self, nombre_servicio, precio_base):
+
         if precio_base <= 0:
-            raise ValueError("El precio base debe ser positivo")
-        
+            raise ValueError(
+                "El precio base debe ser positivo"
+            )
+
         self.nombre_servicio = nombre_servicio
         self.precio_base = precio_base
 
@@ -65,40 +80,67 @@ class Servicio(ABC):
     def calcular_costo(self, cantidad, **kwargs):
         pass
 
+# ==============================
+# SERVICIO RESERVA SALA
+# ==============================
 class ReservaSala(Servicio):
+
     def calcular_costo(self, horas, limpieza=False):
+
         if horas <= 0:
-            raise ValueError("Las horas deben ser positivas")
-        
+            raise ValueError(
+                "Las horas deben ser positivas"
+            )
+
         total = self.precio_base * horas
+
         if limpieza:
             total += 15
+
         return total
 
+# ==============================
+# SERVICIO ALQUILER EQUIPOS
+# ==============================
 class AlquilerEquipos(Servicio):
+
     def calcular_costo(self, dias, descuento=0):
+
         if dias <= 0:
-            raise ValueError("Los días deben ser positivos")
-        
+            raise ValueError(
+                "Los días deben ser positivos"
+            )
+
         if dias > 5:
             descuento = 0.10
-        
+
         total = self.precio_base * dias
+
         return total * (1 - descuento)
 
+# ==============================
+# SERVICIO ASESORÍA
+# ==============================
 class AsesoriaEspecializada(Servicio):
+
     def calcular_costo(self, sesiones, es_festivo=False):
+
         if sesiones <= 0:
-            raise ValueError("Las sesiones deben ser positivas")
-        
+            raise ValueError(
+                "Las sesiones deben ser positivas"
+            )
+
         impuesto = 1.19 if es_festivo else 1.0
+
         return (self.precio_base * sesiones) * impuesto
 
 # ==============================
 # CLASE RESERVA
 # ==============================
 class Reserva:
+
     def __init__(self, cliente, servicio, duracion):
+
         self.cliente = cliente
         self.servicio = servicio
         self.duracion = duracion
@@ -111,101 +153,264 @@ class Reserva:
         self.estado = "CANCELADA"
 
     def procesar(self, **opciones):
+
         separador()
         print("PROCESANDO RESERVA")
         sub_separador()
-        print(f"Cliente   : {self.cliente.obtener_identificacion()}")
-        print(f"Servicio  : {self.servicio.nombre_servicio}")
-        print(f"Duración  : {self.duracion}")
 
         try:
+            print(f"Cliente   : {self.cliente.obtener_identificacion()}")
+            print(f"Servicio  : {self.servicio.nombre_servicio}")
+            print(f"Duración  : {self.duracion}")
+
             if not isinstance(self.duracion, (int, float)):
-                raise TypeError("La duración debe ser numérica")
+                raise TypeError(
+                    "La duración debe ser numérica"
+                )
 
             if self.duracion <= 0:
-                raise ValueError("La duración debe ser positiva")
+                raise ValueError(
+                    "La duración debe ser positiva"
+                )
 
-            costo = self.servicio.calcular_costo(self.duracion, **opciones)
+            costo = self.servicio.calcular_costo(
+                self.duracion,
+                **opciones
+            )
 
         except (ValueError, TypeError) as e:
+
             self.estado = "FALLIDA"
+
             print("\n[ERROR CONTROLADO]")
             print(f"Motivo: {e}")
-            registrar_log(f"ERROR CONTROLADO: {e}")
+
+            registrar_log(
+                f"ERROR CONTROLADO: {e}"
+            )
 
         except Exception as e:
+
             self.estado = "ERROR CRÍTICO"
+
             print("\n[ERROR CRÍTICO]")
             print(f"Detalle: {e}")
-            registrar_log(f"ERROR CRÍTICO: {e}")
+
+            registrar_log(
+                f"ERROR CRÍTICO: {e}"
+            )
 
         else:
+
             self.confirmar()
+
             print("\n[RESERVA EXITOSA]")
             print(f"Costo total: ${costo:.2f}")
-            registrar_log(f"RESERVA EXITOSA: {self.cliente.nombre} - ${costo:.2f}")
+
+            registrar_log(
+                f"RESERVA EXITOSA: "
+                f"{self.cliente.nombre} - ${costo:.2f}"
+            )
 
         finally:
+
             print(f"\nEstado final: {self.estado}")
+
             separador()
 
 # ==============================
-# SIMULACIÓN
+# SIMULACIÓN PRINCIPAL
 # ==============================
+
+# En esta sección se realizan múltiples operaciones
+# válidas e inválidas para demostrar el manejo
+# profesional de excepciones y continuidad del sistema.
+
 if __name__ == "__main__":
 
     print("\n")
+
     separador()
     print(" SISTEMA SOFTWARE FJ - GESTIÓN DE RESERVAS ")
     separador()
-    print("Iniciando simulación...\n")
 
+    print("Iniciando simulación del sistema...\n")
+
+    # ==========================
+    # CREACIÓN DE DATOS VÁLIDOS
+    # ==========================
     c1 = Cliente("Jefferson Paramo", "12345")
-    s1 = ReservaSala("Sala de Juntas", 50)
-    s2 = AlquilerEquipos("Laptops", 30)
-    s3 = AsesoriaEspecializada("Consultoría IT", 100)
 
-    print("[OPERACIÓN 1]")
-    Reserva(c1, s1, 3).procesar(limpieza=True)
+    s1 = ReservaSala(
+        "Sala de Juntas",
+        50
+    )
 
-    print("[OPERACIÓN 2]")
+    s2 = AlquilerEquipos(
+        "Laptops",
+        30
+    )
+
+    s3 = AsesoriaEspecializada(
+        "Consultoría IT",
+        100
+    )
+
+    # ==========================
+    # OPERACIÓN 1
+    # ==========================
+    print("[OPERACIÓN 1 - RESERVA EXITOSA]")
+    Reserva(c1, s1, 3).procesar(
+        limpieza=True
+    )
+
+    # ==========================
+    # OPERACIÓN 2
+    # ==========================
+    print("[OPERACIÓN 2 - DURACIÓN NEGATIVA]")
     Reserva(c1, s1, -2).procesar()
 
-    print("[OPERACIÓN 3]")
+    # ==========================
+    # OPERACIÓN 3
+    # ==========================
+    print("[OPERACIÓN 3 - ALQUILER CON DESCUENTO]")
     Reserva(c1, s2, 6).procesar()
 
-    print("[OPERACIÓN 4]")
-    Reserva(c1, s3, 2).procesar(es_festivo=True)
+    # ==========================
+    # OPERACIÓN 4
+    # ==========================
+    print("[OPERACIÓN 4 - ASESORÍA FESTIVA]")
+    Reserva(c1, s3, 2).procesar(
+        es_festivo=True
+    )
 
-    print("[OPERACIÓN 5]")
+    # ==========================
+    # OPERACIÓN 5
+    # ==========================
+    print("[OPERACIÓN 5 - CLIENTE INVÁLIDO]")
+
     try:
-        Cliente("", "")
-    except ReservaInvalidaError as e:
-        print(f"[ERROR CLIENTE] {e}")
-        registrar_log(f"ERROR CLIENTE: {e}")
 
-    print("[OPERACIÓN 6]")
+        Cliente("", "")
+
+    except ReservaInvalidaError as e:
+
+        print(f"[ERROR CLIENTE] {e}")
+
+        registrar_log(
+            f"ERROR CLIENTE: {e}"
+        )
+
+    finally:
+
+        print(
+            "Continuando ejecución del sistema..."
+        )
+
+    separador()
+
+    # ==========================
+    # OPERACIÓN 6
+    # ==========================
+    print("[OPERACIÓN 6 - RESERVA CORTA]")
     Reserva(c1, s1, 1).procesar()
 
-    print("[OPERACIÓN 7]")
+    # ==========================
+    # OPERACIÓN 7
+    # ==========================
+    print("[OPERACIÓN 7 - TIPO DE DATO INVÁLIDO]")
     Reserva(c1, s2, "cinco").procesar()
 
-    print("[OPERACIÓN 8]")
+    # ==========================
+    # OPERACIÓN 8
+    # ==========================
+    print("[OPERACIÓN 8 - ALQUILER SIMPLE]")
     Reserva(c1, s2, 1).procesar()
 
-    print("[OPERACIÓN 9]")
+    # ==========================
+    # OPERACIÓN 9
+    # ==========================
+    print("[OPERACIÓN 9 - ASESORÍA NORMAL]")
     Reserva(c1, s3, 3).procesar()
 
-    print("[OPERACIÓN 10]")
-    r_final = Reserva(c1, s1, 4)
-    r_final.procesar()
-    r_final.cancelar()
-    print(f"Reserva cancelada manualmente. Estado: {r_final.estado}")
+    # ==========================
+    # OPERACIÓN 10
+    # ==========================
+    print("[OPERACIÓN 10 - CANCELACIÓN MANUAL]")
 
+    r_final = Reserva(c1, s1, 4)
+
+    r_final.procesar()
+
+    r_final.cancelar()
+
+    print(
+        f"Reserva cancelada manualmente. "
+        f"Estado: {r_final.estado}"
+    )
+
+    separador()
+
+    # ==========================
+    # OPERACIÓN 11
+    # ==========================
+    print("[OPERACIÓN 11 - SERVICIO INVÁLIDO]")
+
+    try:
+
+        servicio_error = ReservaSala(
+            "Sala VIP",
+            -100
+        )
+
+    except ValueError as e:
+
+        print(f"[ERROR SERVICIO] {e}")
+
+        registrar_log(
+            f"ERROR SERVICIO: {e}"
+        )
+
+    separador()
+
+    # ==========================
+    # OPERACIÓN 12
+    # ==========================
+    print("[OPERACIÓN 12 - ERROR CRÍTICO CONTROLADO]")
+
+    try:
+
+        reserva_error = Reserva(
+            c1,
+            None,
+            2
+        )
+
+        reserva_error.procesar()
+
+    except AttributeError as e:
+
+        print(
+            f"[ERROR CRÍTICO GENERAL] {e}"
+        )
+
+        registrar_log(
+            f"ERROR CRÍTICO GENERAL: {e}"
+        )
+
+    separador()
+
+    # ==========================
+    # FINALIZACIÓN
+    # ==========================
     print("\n")
+
     separador()
     print(" SIMULACIÓN FINALIZADA ")
-    print(" Todas las operaciones fueron ejecutadas correctamente.")
+    print(
+        " Todas las operaciones fueron ejecutadas "
+        "correctamente."
+    )
     separador()
 
     input("\nPresiona Enter para finalizar...")
