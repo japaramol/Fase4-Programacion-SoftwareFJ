@@ -159,6 +159,7 @@ class Reserva:
         sub_separador()
 
         try:
+
             print(f"Cliente   : {self.cliente.obtener_identificacion()}")
             print(f"Servicio  : {self.servicio.nombre_servicio}")
             print(f"Duración  : {self.duracion}")
@@ -399,6 +400,144 @@ if __name__ == "__main__":
         )
 
     separador()
+
+    # ==========================
+    # MENÚ INTERACTIVO
+    # ==========================
+    while True:
+
+        print("\n")
+
+        separador()
+        print(" MENÚ PRINCIPAL ")
+        separador()
+
+        print("1. Reservar Sala")
+        print("2. Alquilar Equipos")
+        print("3. Solicitar Asesoría")
+        print("4. Salir")
+
+        opcion = input(
+            "Seleccione una opción: "
+        )
+
+        if opcion not in ["1", "2", "3", "4"]:
+
+            print(
+                "Opción inválida. "
+                "Seleccione una opción válida."
+            )
+
+            continue
+
+        try:
+
+            # ======================
+            # OPCIÓN 1
+            # ======================
+            if opcion == "1":
+
+                horas = int(
+                    input(
+                        "Ingrese horas de reserva: "
+                    )
+                )
+
+                if horas <= 0:
+                    raise ValueError(
+                        "Las horas deben ser positivas"
+                    )
+
+                if horas > 24:
+                    raise ValueError(
+                        "No se permiten reservas "
+                        "mayores a 24 horas"
+                    )
+
+                reserva = Reserva(
+                    c1,
+                    s1,
+                    horas
+                )
+
+                reserva.procesar(
+                    limpieza=True
+                )
+
+            # ======================
+            # OPCIÓN 2
+            # ======================
+            elif opcion == "2":
+
+                dias = int(
+                    input(
+                        "Ingrese días de alquiler: "
+                    )
+                )
+
+                if dias <= 0:
+                    raise ValueError(
+                        "Los días deben ser positivos"
+                    )
+
+                reserva = Reserva(
+                    c1,
+                    s2,
+                    dias
+                )
+
+                reserva.procesar()
+
+            # ======================
+            # OPCIÓN 3
+            # ======================
+            elif opcion == "3":
+
+                sesiones = int(
+                    input(
+                        "Ingrese número de sesiones: "
+                    )
+                )
+
+                if sesiones <= 0:
+                    raise ValueError(
+                        "Las sesiones deben ser positivas"
+                    )
+
+                reserva = Reserva(
+                    c1,
+                    s3,
+                    sesiones
+                )
+
+                reserva.procesar()
+
+            # ======================
+            # OPCIÓN 4
+            # ======================
+            elif opcion == "4":
+
+                print(
+                    "\nSaliendo del sistema..."
+                )
+
+                break
+
+        except ValueError as e:
+
+            print(f"\n[ERROR CONTROLADO] {e}")
+
+            registrar_log(
+                f"ERROR CONTROLADO: {e}"
+            )
+
+        except Exception as e:
+
+            print(f"\n[ERROR CRÍTICO] {e}")
+
+            registrar_log(
+                f"ERROR CRÍTICO: {e}"
+            )
 
     # ==========================
     # FINALIZACIÓN
