@@ -437,21 +437,45 @@ if __name__ == "__main__":
             # ======================
             if opcion == "1":
 
-                horas = int(
-                    input(
-                        "Ingrese horas de reserva: "
-                    )
+                horas = input(
+                    "Ingrese duración de reserva "
+                    "(ejemplo: 2 o 10:30): "
                 )
+
+                # ======================
+                # VALIDACIÓN FORMATO HORA
+                # ======================
+                if ":" in horas:
+
+                    partes = horas.split(":")
+
+                    if len(partes) != 2:
+                        raise ValueError(
+                            "Formato de hora inválido"
+                        )
+
+                    hora = int(partes[0])
+                    minutos = int(partes[1])
+
+                    if hora < 0 or hora > 24:
+                        raise ValueError(
+                            "La hora debe estar entre 0 y 24"
+                        )
+
+                    if minutos < 0 or minutos > 59:
+                        raise ValueError(
+                            "Los minutos deben estar entre 0 y 59"
+                        )
+
+                    horas = hora + (minutos / 60)
+
+                else:
+
+                    horas = float(horas)
 
                 if horas <= 0:
                     raise ValueError(
                         "Las horas deben ser positivas"
-                    )
-
-                if horas > 24:
-                    raise ValueError(
-                        "No se permiten reservas "
-                        "mayores a 24 horas"
                     )
 
                 reserva = Reserva(
@@ -469,6 +493,32 @@ if __name__ == "__main__":
             # ======================
             elif opcion == "2":
 
+                print("\nEquipos disponibles:")
+                print("1. Laptop")
+                print("2. Video Beam")
+                print("3. Cámara")
+
+                equipo = input(
+                    "Seleccione un equipo: "
+                )
+
+                if equipo == "1":
+                    nombre_equipo = "Laptop"
+                    precio = 30
+
+                elif equipo == "2":
+                    nombre_equipo = "Video Beam"
+                    precio = 40
+
+                elif equipo == "3":
+                    nombre_equipo = "Cámara"
+                    precio = 35
+
+                else:
+                    raise ValueError(
+                        "Equipo no válido"
+                    )
+
                 dias = int(
                     input(
                         "Ingrese días de alquiler: "
@@ -480,9 +530,14 @@ if __name__ == "__main__":
                         "Los días deben ser positivos"
                     )
 
+                servicio_temporal = AlquilerEquipos(
+                    nombre_equipo,
+                    precio
+                )
+
                 reserva = Reserva(
                     c1,
-                    s2,
+                    servicio_temporal,
                     dias
                 )
 
